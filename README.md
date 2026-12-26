@@ -55,6 +55,7 @@ docker compose up -d --build
 |---|---|---|
 | `CROWDGPT_ADMIN_SECRET` | Yes | Secret for the `/api/admin/*` routes |
 | `HF_TOKEN` | To publish | Hugging Face write token for the weight uploads |
+| `CROWDGPT_HF_PATCH_MODE` | Optional | [Verified v1.7 checkpoint patches](docs/CHECKPOINT_DELTAS.md). Defaults to `off`. Try `paired` first. `periodic` requires updated clients. |
 | `CROWDGPT_PUBLIC_URL` | Public servers | URL the server gives to clients; default `https://server.crowdgpt.net` |
 | `CROWDGPT_TRUSTED_PROXIES` | Behind a proxy or tunnel | Address range of the proxy, so per-IP limits and bans see the real client |
 | `CROWDGPT_SMTP_HOST`, `_PORT`, `_FROM`, `_USERNAME`, `_PASSWORD` | For password recovery | Mail server, see [Password recovery](docs/DEPLOYMENT.md#password-recovery) |
@@ -105,6 +106,7 @@ The open round, its training pools and the pools waiting to be applied are kept 
 | `src/crowdgpt_server/server.py` | The coordinator: HTTP API, matchmaking, verification, aggregation and publishing |
 | `src/crowdgpt_server/orchestrator/` | Persistent state, admission, scheduling and audit records |
 | `src/crowdgpt_server/pool_policy.py` | Pool size and matchmaking policy |
+| `src/crowdgpt_server/adaptive_replication.py` | BOINC-style adaptive pairing rates and CPU statistical guardrails for solo pools |
 | `src/crowdgpt_server/solo_check.py` | Acceptance of a submission by its effect on the loss |
 | `src/crowdgpt_server/krum_stream.py`, `spk3.py` | Streaming delta aggregation, SPK3 control deltas and Krum (reference implementation; a deployment can replace it) |
 | `src/crowdgpt_server/outer_step.py`, `anchor_step.py`, `anchor_runtime.py` | Outer optimizer step and the optional server-side anchor step |

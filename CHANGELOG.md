@@ -4,11 +4,66 @@ Every version of the CrowdGPT server, newest first. Each merge into main bumps `
 server.py and adds its entry here, and the running server shows its version in `/health` and in
 `/api/stats` (`serverVersion`). The format follows Keep a Changelog 1.1.0, with New in place of Added.
 
-## 3.24 - 2026-12-24
+## 3.31 - 2026-12-26
 
 ### Changed
 - Crowd-v1.7 gives newly arrived CUDA and ROCm volunteers up to 90 seconds to retain BF16 or FLA when an older pool would immediately downgrade them. A long-waiting fallback pool can yield once to a compatible FLA pair. Set `CROWDGPT_V17_PEER_GRACE_S=0` to restore the previous policy.
 - Pool start events count members offering BF16 and FLA together in `bf16FlaCapable`.
+
+## 3.30 - 2026-12-26
+
+### Fixed
+- Near the end of a round and when seating a rescue partner, the coordinator now plans on 75% of a client's measured speed instead of all of it, and a pool whose slowest member needs longer than usual for its two minimum optimizer steps gets a longer deadline, up to the pool timeout, so fewer pools are dropped for a missing partner (#173).
+
+## 3.29 - 2026-12-26
+
+### Changed
+- Refusal counting, country lookup, proposal creation and object, delta and chunk uploads now move their blocking disk, lock, GeoIP and SQLite work off the event loop, so one slow request does not stall the others (#169).
+
+## 3.28 - 2026-12-26
+
+### Changed
+- The test suite runs much faster and with far less memory, and CI now compiles every Python file in the repository (#170).
+
+### Fixed
+- Adaptive replication can no longer crash a reader while its reference file grows, reads its settings and state under their locks, and resets its reference when the weights are swapped outside a normal round, such as after a rollback or a restore (#168).
+- Subnet bans have their own lock, old declaration cache entries are cleaned up, and the Krum stream, receipts and object store check their indexes, inputs and paths (#171).
+
+### Security
+- State files are written atomically through their own temporary files, and the public log salt and the object secret are created readable by the server alone (#171).
+
+## 3.27 - 2026-12-26
+
+### Fixed
+- Adaptive replication's solo norm envelope now scales expected step norms by linear learning-rate warmup and pool target learning rate, stopping slow GPUs running short tasks under `targetWarmupSteps` from being falsely rejected (#172).
+
+## 3.26 - 2026-12-26
+
+### New
+- Operators can offer lossless v1.7 checkpoint patches to returning clients. An optional mode publishes only patches between full uploads and requires clients with patch support. Both modes are off by default (#163).
+
+## 3.25 - 2026-12-25
+
+### New
+- An admin can tune adaptive replication while the server runs, for example lowering the spot-check floor a step at a time or putting it straight back to 100%, and the setting is kept across restarts (#166).
+
+### Changed
+- Adaptive replication pairs every task by default again, so accounts with a good record are only checked less often once an admin lowers the floor (#166).
+
+## 3.24 - 2026-12-25
+
+### New
+- Accounts with a long record of passed cross-checks are paired less often, down to a spot check on 10% of their tasks by default, and their solo tasks get cheap CPU checks. Existing accounts start with credit for the verified work they already did, and anonymous clients are always paired (#160).
+
+### Changed
+- A client that switches backend or loses a capability while it holds a task, such as moving from PyTorch CUDA to RS-CUDA, has that task released and is matched again. The coordinator used to keep handing it the same task it could not run (#164).
+
+### Fixed
+- The Krum distance sums sparse products in float64, the Engram tail reader checks the file size before it reads, and the solo check rejects non-finite base losses and margins and evaluates each candidate once (#147).
+
+### Security
+- Client addresses and delta file names are validated before they are used. Anonymous clients no longer show their address on the leaderboard or in proposals, rejected outliers never count toward the verified leaderboard or vote weight, and creating a proposal needs an account and is rate limited like voting (#159).
+- The evaluation service only reads checkpoints inside its allowed directories, checks the window count, and runs an evaluation off the event loop so `/health` keeps answering (#155).
 
 ## 3.23 - 2026-12-24
 
